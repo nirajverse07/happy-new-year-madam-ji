@@ -12,6 +12,9 @@ const CONFIG = {
   // Wish delivery: paste your Web3Forms access_key OR a Formspree/Discord webhook URL
   web3formsKey: '7d3f15be-f70d-4184-836b-af841e743e4a',
   wishEndpoint: '',
+  // Instagram Thanks button
+  instagramUsername: 'nirajff_999',
+  thanksMessage: 'Thank you so much Niraj, the garden was really cute! 🌷✨',
 };
 
 // Her name comes from the link: index.html?name=Priya
@@ -235,8 +238,8 @@ scene.add(trail);
 let trailIdx = 0;
 let trailWait = 0;
 
-// Flowers stay as small buds until she comes near
-const BUD = new THREE.Vector3(0.72, 0.68, 0.72);
+// Flowers stay fully bloomed at all times
+const BUD = new THREE.Vector3(1, 1, 1);
 const tmpV = new THREE.Vector3();
 function updateBloom(dt) {
   let sparks = 0;
@@ -617,9 +620,8 @@ loader.load(
     scene.updateMatrixWorld(true);
     flowers.forEach((f) => {
       f.base = f.obj.scale.clone();
-      f.grow = 0;
-      f.open = false;
-      f.obj.scale.multiply(BUD);
+      f.grow = 1;
+      f.open = true;
     });
 
     if (girlRoot) buildHead(girlRoot);
@@ -867,7 +869,7 @@ document.getElementById('btn-replay').addEventListener('click', () => {
   clearSkyLanterns();
   clearSkyName();
   document.getElementById('hud').classList.remove('hidden');
-  flowers.forEach((f) => { if (f.base) { f.grow = 0; f.open = false; f.obj.scale.copy(f.base).multiply(BUD); } });
+  flowers.forEach((f) => { if (f.base) { f.grow = 1; f.open = true; f.obj.scale.copy(f.base); } });
   beacon.visible = true;
   countdownEl.classList.remove('hidden');
   if (girlRoot) {
@@ -884,6 +886,20 @@ document.getElementById('btn-replay').addEventListener('click', () => {
 const letterModal = document.getElementById('letter-modal');
 document.getElementById('btn-open-secret').addEventListener('click', () => letterModal.classList.remove('hidden'));
 document.getElementById('close-letter').addEventListener('click', () => letterModal.classList.add('hidden'));
+
+const btnSayThanks = document.getElementById('btn-say-thanks');
+const thanksHint = document.getElementById('thanks-hint');
+btnSayThanks.addEventListener('click', async () => {
+  const user = (CONFIG.instagramUsername || '').replace(/^@/, '').trim();
+  const msg = CONFIG.thanksMessage;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try { await navigator.clipboard.writeText(msg); } catch (_) {}
+  }
+  const url = `https://ig.me/m/${encodeURIComponent(user)}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank', 'noopener');
+  thanksHint.textContent = 'Message copied! Just paste & hit send on Instagram 💌';
+  thanksHint.className = 'modal-hint-small success';
+});
 
 // =========================================================
 // MAKE A 2027 WISH (3D Wishing Star + Delivery to Niraj)
@@ -1051,7 +1067,7 @@ btnSendWish.addEventListener('click', async () => {
 // =========================================================
 const bgMusic = new Audio('./music.mp3');
 bgMusic.preload = 'auto';
-const MUSIC_TARGET_VOL = 0.16;
+const MUSIC_TARGET_VOL = 0.06;
 const MUSIC_START_SEC = 42;
 const MUSIC_END_SEC = 115; // 1 minute 55 seconds
 const MUSIC_FADE_SEC = 2.0; // smooth 2s fade-in & fade-out

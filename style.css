@@ -688,3 +688,8 @@ textarea.wish-field {
 .portrait.small { width: 120px; }
 #intro { align-items: center; padding: 16px 24px; overflow-y: auto; background: rgba(5,10,24,.82); }
 .intro-content { margin: auto; }
+
+.letter-thanks-wrap {
+  margin-top: 18px;
+  text-align: center;
+}
