@@ -25,10 +25,12 @@ html, body {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
-#canvas-container {
+#canvas-container,
+#canvas-container canvas {
   position: fixed;
   inset: 0;
   z-index: 1;
+  touch-action: none;
 }
 
 .hidden {
@@ -237,11 +239,12 @@ html, body {
   bottom: 24px;
   left: 24px;
   z-index: 12;
+  touch-action: none;
 }
 
 #joystick-base {
-  width: 96px;
-  height: 96px;
+  width: 112px;
+  height: 112px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -252,12 +255,12 @@ html, body {
 }
 
 #joystick-knob {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: radial-gradient(circle, #ffe4a1, #ff7eb3);
   box-shadow: 0 4px 16px rgba(255, 130, 175, 0.55);
-  transition: transform 0.06s linear;
+  pointer-events: none;
 }
 
 /* Grand Finale Overlay */

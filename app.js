@@ -685,39 +685,42 @@ window.addEventListener('keyup', (e) => {
   keys[e.key.toLowerCase()] = false;
 });
 
-// Mouse drag to orbit camera around the girl
+// Mouse / Touch drag to orbit camera around the girl (isolated by pointerId for smooth multi-touch)
+let dragPointerId = null;
 renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (dragPointerId !== null) return;
+  dragPointerId = e.pointerId;
   isDragging = true;
   lastMouse = { x: e.clientX, y: e.clientY };
 });
 window.addEventListener('pointermove', (e) => {
-  if (!isDragging || finaleTriggered) return;
+  if (!isDragging || e.pointerId !== dragPointerId || finaleTriggered) return;
   const dx = e.clientX - lastMouse.x;
   const dy = e.clientY - lastMouse.y;
   lastMouse = { x: e.clientX, y: e.clientY };
   camYaw -= dx * 0.0055;
   camPitch = Math.max(0.08, Math.min(0.75, camPitch + dy * 0.004));
 });
-window.addEventListener('pointerup', () => { isDragging = false; });
+const endDrag = (e) => {
+  if (e.pointerId !== dragPointerId) return;
+  isDragging = false;
+  dragPointerId = null;
+};
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
 
-// Mobile / On-screen Joystick
+// Mobile / On-screen Joystick (isolated by pointerId)
 const joyBase = document.getElementById('joystick-base');
 const joyKnob = document.getElementById('joystick-knob');
-let joyActive = false;
+let joyPointerId = null;
 
-joyBase.addEventListener('pointerdown', (e) => {
-  e.stopPropagation();
-  joyActive = true;
-  joyBase.setPointerCapture(e.pointerId);
-});
-joyBase.addEventListener('pointermove', (e) => {
-  if (!joyActive) return;
+function updateJoystick(clientX, clientY) {
   const rect = joyBase.getBoundingClientRect();
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
-  let dx = e.clientX - cx;
-  let dy = e.clientY - cy;
-  const maxR = 34;
+  let dx = clientX - cx;
+  let dy = clientY - cy;
+  const maxR = 40;
   const dist = Math.hypot(dx, dy);
   if (dist > maxR) {
     dx = (dx / dist) * maxR;
@@ -726,9 +729,24 @@ joyBase.addEventListener('pointermove', (e) => {
   joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
   joyVec.x = dx / maxR;
   joyVec.y = dy / maxR;
+}
+
+joyBase.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  if (joyPointerId !== null) return;
+  joyPointerId = e.pointerId;
+  joyBase.setPointerCapture(e.pointerId);
+  updateJoystick(e.clientX, e.clientY);
 });
-const resetJoy = () => {
-  joyActive = false;
+joyBase.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== joyPointerId) return;
+  e.preventDefault();
+  updateJoystick(e.clientX, e.clientY);
+});
+const resetJoy = (e) => {
+  if (e && e.pointerId !== joyPointerId) return;
+  joyPointerId = null;
   joyKnob.style.transform = 'translate(0px, 0px)';
   joyVec = { x: 0, y: 0 };
 };
