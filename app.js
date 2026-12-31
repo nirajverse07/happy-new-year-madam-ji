@@ -516,7 +516,7 @@ function getGroundY(x, z) {
 
 const loader = new GLTFLoader();
 loader.load(
-  'models/garden.glb',
+  'garden.glb',
   (gltf) => {
     scene.add(gltf.scene);
 
