@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=2" />
   <script type="importmap">
     {
       "imports": {
@@ -35,7 +35,7 @@
   <section id="intro" class="hidden">
     <div class="intro-content">
       <img class="portrait" src="face.png" alt="" />
-      <p class="intro-kicker">For <span class="her-name">Beautiful</span></p>
+      <p class="intro-kicker">For <span class="her-name">Soonu</span></p>
       <h1>A little garden for your new year</h1>
       <p>Walk down the path to the golden light. There is something waiting for you there.</p>
       <button id="btn-start" class="finale-btn primary">Enter the garden</button>
@@ -56,6 +56,7 @@
       <div class="pill glass-pill" id="flower-counter" title="Flowers picked">
         🌷 <span id="picked-count">0</span>
       </div>
+      <button id="btn-wish" class="icon-btn glass-pill" title="Make a 2027 Wish">🌠 Wish</button>
       <button id="btn-sound" class="icon-btn glass-pill" title="Toggle Ambient Music">🎵</button>
     </div>
   </header>
@@ -90,7 +91,7 @@
     </div>
     <div class="finale-content">
       <div class="newyear-badge">✨ Happy New Year 2027 ✨</div>
-      <h1 class="finale-title">Happy New Year, <span class="her-name">Beautiful</span>!</h1>
+      <h1 class="finale-title">Happy New Year, <span class="her-name">Soonu</span>!</h1>
       <p class="finale-subtitle">May 2027 bring you calm mornings, loud laughs and plenty of good surprises.</p>
 
       <div class="finale-actions">
@@ -105,7 +106,7 @@
       <button class="modal-close" id="close-letter" aria-label="Close">✕</button>
       <div class="letter-scroll">
         <img class="portrait small" src="face.png" alt="" />
-        <h2 class="letter-greeting">Hi <span class="her-name">Beautiful</span>,</h2>
+        <h2 class="letter-greeting">Hi <span class="her-name">Soonu</span>,</h2>
         <p class="letter-sub">Happy New Year 2027!</p>
         <p>We have only known each other for a little while, so I wanted to wish you in a way that is a bit more fun than a forwarded message.</p>
         <p>I hope this year is kind to you. I hope the things you are working towards go well, and that you get many days that make you smile for no big reason.</p>
@@ -115,6 +116,31 @@
     </div>
   </div>
 
-  <script type="module" src="app.js"></script>
+  <div id="wish-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card wish-card">
+      <button class="modal-close hidden" id="close-wish" aria-label="Close">✕</button>
+      <h2>Before You Enter 🌠</h2>
+      <p class="modal-desc">Fill these 4 little things first to unlock your 2027 garden.</p>
+
+      <label class="wish-label" for="wish-color">Favourite Colour 🎨</label>
+      <input id="wish-color" class="wish-field" type="text" maxlength="40" placeholder="e.g. Lavender, Black, Pink..." required />
+
+      <label class="wish-label" for="wish-food">Favourite Food 🍕</label>
+      <input id="wish-food" class="wish-field" type="text" maxlength="60" placeholder="e.g. Momos, Pizza, Biryani..." required />
+
+      <label class="wish-label" for="wish-age">Your Age 🎂</label>
+      <input id="wish-age" class="wish-field" type="number" min="1" max="120" placeholder="e.g. 20" required />
+
+      <label class="wish-label" for="wish-input">Your 2027 Wish ✨</label>
+      <textarea id="wish-input" class="wish-field" rows="3" maxlength="300" placeholder="Write your 2027 wish here..." required></textarea>
+
+      <p id="wish-status" class="modal-hint-small hidden"></p>
+      <div class="wish-actions">
+        <button id="btn-send-wish" class="finale-btn primary">Submit &amp; Enter Garden ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js?v=2"></script>
 </body>
 </html>
