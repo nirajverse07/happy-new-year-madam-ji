@@ -233,7 +233,7 @@ let trailIdx = 0;
 let trailWait = 0;
 
 // Flowers stay as small buds until she comes near
-const BUD = new THREE.Vector3(0.72, 0.68, 0.72);
+const BUD = new THREE.Vector3(1, 1, 1);
 const tmpV = new THREE.Vector3();
 function updateBloom(dt) {
   let sparks = 0;
@@ -372,8 +372,8 @@ function buildHead(root) {
   });
   const flat = (color) => new THREE.MeshBasicMaterial({ color, toneMapped: false, side: THREE.DoubleSide });
   const skin = flat(0xffdfce);
-  const hair = flat(0xe68fb2);
-  const hairLight = flat(0xf7b3cc);
+  const hair = flat(0xc9a3e6);
+  const hairLight = flat(0xeec2e8);
   const head = new THREE.Group();
   head.position.set(0, 1.6, 0);
   const R = 0.23;
@@ -437,7 +437,7 @@ function buildHead(root) {
 }
 
 // Camera starts in front of her face, then swings around behind
-let introSwing = 1;
+let introSwing = 0;
 function placeIntroCamera(dt) {
   const intro = !document.getElementById('intro').classList.contains('hidden');
   if (!intro) introSwing = Math.max(0, introSwing - dt * 0.55);
