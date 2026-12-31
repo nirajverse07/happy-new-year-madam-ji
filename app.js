@@ -9,9 +9,6 @@ const CONFIG = {
   turnSpeed: 9.0,
   flowerPickDistance: 2.8,
   arrowTriggerDistance: 3.2,
-  // Wish delivery: paste your Web3Forms access_key OR a Formspree/Discord webhook URL
-  web3formsKey: '7d3f15be-f70d-4184-836b-af841e743e4a',
-  wishEndpoint: '',
 };
 
 // Her name comes from the link: index.html?name=Priya
@@ -236,7 +233,7 @@ let trailIdx = 0;
 let trailWait = 0;
 
 // Flowers stay as small buds until she comes near
-const BUD = new THREE.Vector3(0.72, 0.68, 0.72);
+const BUD = new THREE.Vector3(1, 1, 1);
 const tmpV = new THREE.Vector3();
 function updateBloom(dt) {
   let sparks = 0;
@@ -375,8 +372,8 @@ function buildHead(root) {
   });
   const flat = (color) => new THREE.MeshBasicMaterial({ color, toneMapped: false, side: THREE.DoubleSide });
   const skin = flat(0xffdfce);
-  const hair = flat(0xe68fb2);
-  const hairLight = flat(0xf7b3cc);
+  const hair = flat(0xc9a3e6);
+  const hairLight = flat(0xeec2e8);
   const head = new THREE.Group();
   head.position.set(0, 1.6, 0);
   const R = 0.23;
@@ -440,7 +437,7 @@ function buildHead(root) {
 }
 
 // Camera starts in front of her face, then swings around behind
-let introSwing = 1;
+let introSwing = 0;
 function placeIntroCamera(dt) {
   const intro = !document.getElementById('intro').classList.contains('hidden');
   if (!intro) introSwing = Math.max(0, introSwing - dt * 0.55);
@@ -479,7 +476,6 @@ tickCountdown();
 document.getElementById('btn-start').addEventListener('click', () => {
   document.getElementById('intro').classList.add('hidden');
   document.getElementById('btn-sound').click(); // music starts on her tap
-  if (!wishSubmitted) openWishModal(true);
 });
 
 // =========================================================
@@ -676,7 +672,6 @@ let pickAnimTimer = 0;
 let nearestFlower = null;
 
 window.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || !wishModal.classList.contains('hidden')) return;
   const k = e.key.toLowerCase();
   keys[k] = true;
   if (k === 'e' && nearestFlower && !finaleTriggered) pickNearestFlower();
@@ -868,203 +863,37 @@ document.getElementById('btn-open-secret').addEventListener('click', () => lette
 document.getElementById('close-letter').addEventListener('click', () => letterModal.classList.add('hidden'));
 
 // =========================================================
-// MAKE A 2027 WISH (3D Wishing Star + Delivery to Niraj)
+// GENTLE AMBIENT MUSIC BOX SYNTH (Toggleable via 🎵)
 // =========================================================
-const wishModal = document.getElementById('wish-modal');
-const wishCard = wishModal.querySelector('.wish-card');
-const wishColorInput = document.getElementById('wish-color');
-const wishFoodInput = document.getElementById('wish-food');
-const wishAgeInput = document.getElementById('wish-age');
-const wishInput = document.getElementById('wish-input');
-const wishStatus = document.getElementById('wish-status');
-const btnSendWish = document.getElementById('btn-send-wish');
-const btnCloseWish = document.getElementById('close-wish');
-const wishingStars = [];
-let wishSubmitted = false;
-
-function openWishModal(mandatory = false) {
-  wishStatus.classList.add('hidden');
-  if (mandatory) {
-    btnCloseWish.classList.add('hidden');
-  } else {
-    btnCloseWish.classList.remove('hidden');
-  }
-  wishModal.classList.remove('hidden');
-  setTimeout(() => wishColorInput.focus(), 50);
-}
-
-document.getElementById('btn-wish').addEventListener('click', () => openWishModal(!wishSubmitted));
-btnCloseWish.addEventListener('click', () => {
-  if (wishSubmitted) wishModal.classList.add('hidden');
-});
-
-function showWishRequest(msg, focusEl) {
-  wishStatus.textContent = msg;
-  wishStatus.className = 'modal-hint-small error';
-  wishCard.classList.remove('shake');
-  void wishCard.offsetWidth;
-  wishCard.classList.add('shake');
-  if (focusEl) focusEl.focus();
-}
-
-wishModal.addEventListener('click', (e) => {
-  if (e.target === wishModal && !wishSubmitted) {
-    showWishRequest('Ek chhoti si request hai — pehle ye 4 baatein bata dijiye, fir hi garden khulega 🌷✨');
-  }
-});
-
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !wishModal.classList.contains('hidden') && !wishSubmitted) {
-    e.preventDefault();
-    showWishRequest('Please pehle ye chhoti si details bhar dijiye na, tabhi aage badh payengi 🌠');
-  }
-});
-
-function launchWishingStar() {
-  const start = girlRoot
-    ? girlRoot.position.clone().add(new THREE.Vector3(0, 2.6, 0))
-    : new THREE.Vector3(0, 3, 0);
-  const spriteMat = new THREE.SpriteMaterial({
-    map: glowSprite,
-    color: 0xffdf7a,
-    transparent: true,
-    opacity: 1,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
-  const star = new THREE.Sprite(spriteMat);
-  star.position.copy(start);
-  star.scale.set(2.2, 2.2, 1);
-  scene.add(star);
-
-  const angle = Math.random() * Math.PI * 2;
-  wishingStars.push({
-    sprite: star,
-    vel: new THREE.Vector3(Math.sin(angle) * 4, 14, Math.cos(angle) * 4 - 8),
-    age: 0,
-    settled: false,
-  });
-}
-
-async function deliverWish({ color, food, age, wish }) {
-  const sender = herName || 'Soonu';
-  if (CONFIG.web3formsKey) {
-    const res = await fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        access_key: CONFIG.web3formsKey,
-        subject: `New 2027 Wish & Answers from ${sender}`,
-        from_name: sender,
-        favourite_colour: color,
-        favourite_food: food,
-        age,
-        wish,
-      }),
-    });
-    if (!res.ok) throw new Error('Web3Forms failed');
-    return true;
-  }
-  if (CONFIG.wishEndpoint) {
-    const isDiscord = CONFIG.wishEndpoint.includes('discord.com/api/webhooks');
-    const payload = isDiscord
-      ? { content: `🌠 **New 2027 Wish from ${sender}:**\n• **Favourite Colour:** ${color}\n• **Favourite Food:** ${food}\n• **Age:** ${age}\n• **Wish:** ${wish}` }
-      : { name: sender, favourite_colour: color, favourite_food: food, age, wish };
-    const res = await fetch(CONFIG.wishEndpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) throw new Error('Wish endpoint failed');
-    return true;
-  }
-  console.log('Wish captured locally:', { color, age, wish });
-  return false;
-}
-
-btnSendWish.addEventListener('click', async () => {
-  const color = wishColorInput.value.trim();
-  const food = wishFoodInput.value.trim();
-  const ageStr = wishAgeInput.value.trim();
-  const age = Number(ageStr);
-  const wish = wishInput.value.trim();
-
-  if (!color) {
-    showWishRequest('Arre, apna favourite colour toh bata dijiye na 🎨✨', wishColorInput);
-    return;
-  }
-  if (!food) {
-    showWishRequest('Ek chhoti si request — apna favourite food bhi bata dijiye 🍕💛', wishFoodInput);
-    return;
-  }
-  if (!ageStr || Number.isNaN(age) || age < 1 || age > 120) {
-    showWishRequest('Bas apni age aur likh dijiye na, fir garden aapka hai 🎂🌷', wishAgeInput);
-    return;
-  }
-  if (!wish) {
-    showWishRequest('Apni ek 2027 wish likh kar bhej dijiye na, please 🌠✨', wishInput);
-    return;
-  }
-
-  btnSendWish.disabled = true;
-  btnSendWish.textContent = 'Sending... ✨';
-  try {
-    await deliverWish({ color, food, age: ageStr, wish });
-    wishSubmitted = true;
-    launchWishingStar();
-    wishInput.value = '';
-    wishStatus.textContent = 'Saved! Welcome to your 2027 garden 🌠';
-    wishStatus.className = 'modal-hint-small success';
-    setTimeout(() => {
-      wishModal.classList.add('hidden');
-      btnSendWish.disabled = false;
-      btnSendWish.textContent = 'Submit & Enter Garden ✨';
-    }, 1000);
-  } catch (err) {
-    wishStatus.textContent = 'Could not send right now, please try again.';
-    wishStatus.className = 'modal-hint-small error';
-    btnSendWish.disabled = false;
-    btnSendWish.textContent = 'Submit & Enter Garden ✨';
-  }
-});
-
-// =========================================================
-// BACKGROUND MUSIC (music.mp3, 0:42 to 1:55 loop with Fade In/Out)
-// =========================================================
-const bgMusic = new Audio('./music.mp3');
-const MUSIC_TARGET_VOL = 0.5;
-const MUSIC_START_SEC = 42;
-const MUSIC_END_SEC = 115; // 1 minute 55 seconds
-const MUSIC_FADE_SEC = 2.0; // smooth 2s fade-in & fade-out
-bgMusic.volume = 0;
+let audioCtx = null;
 let musicPlaying = false;
-
-function updateMusicEnvelope() {
-  if (!musicPlaying || bgMusic.paused) return;
-  const t = bgMusic.currentTime;
-  if (t >= MUSIC_END_SEC) {
-    bgMusic.currentTime = MUSIC_START_SEC;
-    bgMusic.volume = 0;
-    return;
-  }
-  const fadeIn = Math.min(1, Math.max(0, (t - MUSIC_START_SEC) / MUSIC_FADE_SEC));
-  const fadeOut = Math.min(1, Math.max(0, (MUSIC_END_SEC - t) / MUSIC_FADE_SEC));
-  bgMusic.volume = MUSIC_TARGET_VOL * Math.min(fadeIn, fadeOut);
-}
-
-bgMusic.addEventListener('timeupdate', updateMusicEnvelope);
+let musicTimer = null;
+const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46];
+let noteIdx = 0;
 
 document.getElementById('btn-sound').addEventListener('click', (e) => {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   musicPlaying = !musicPlaying;
   e.target.textContent = musicPlaying ? '🔊' : '🎵';
   if (musicPlaying) {
-    if (bgMusic.currentTime < MUSIC_START_SEC || bgMusic.currentTime >= MUSIC_END_SEC) {
-      bgMusic.currentTime = MUSIC_START_SEC;
-    }
-    bgMusic.volume = 0;
-    bgMusic.play().catch((err) => console.log('Audio play blocked:', err));
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    musicTimer = setInterval(() => {
+      if (!musicPlaying) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = notes[noteIdx % notes.length];
+      noteIdx++;
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.45);
+    }, 620);
   } else {
-    bgMusic.pause();
+    clearInterval(musicTimer);
   }
 });
 
@@ -1301,21 +1130,6 @@ function animate() {
   }
 
   if (girlRoot && !finaleTriggered) placeIntroCamera(dt);
-
-  updateMusicEnvelope();
-
-  // Animate launched Wishing Stars rising into the sky
-  for (const ws of wishingStars) {
-    if (ws.settled) {
-      const pulse = 1.6 + Math.sin(clock.elapsedTime * 3 + ws.age) * 0.35;
-      ws.sprite.scale.set(pulse, pulse, 1);
-      continue;
-    }
-    ws.age += dt;
-    ws.sprite.position.addScaledVector(ws.vel, dt);
-    ws.vel.y += 6 * dt;
-    if (ws.age > 3.2) ws.settled = true;
-  }
 
   renderer.render(scene, camera);
 }
