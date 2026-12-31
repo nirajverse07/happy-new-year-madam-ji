@@ -302,7 +302,7 @@ function writeInSky(text, y, z, x, maxWidth, color, delay) {
 function showSkyName(center) {
   const z = center.z - 26;
   const width = Math.min(16, 33.5 * camera.aspect * 0.9);
-  writeInSky((herName || 'Soonu').toUpperCase(), center.y + 18.5, z, center.x, width, 0xff9fc4, 0.6);
+  writeInSky((herName || 'Soonu ji').toUpperCase(), center.y + 18.5, z, center.x, width, 0xff9fc4, 0.6);
   writeInSky('2027', center.y + 14.3, z, center.x, width * 0.8, 0xffd97d, 2.0);
 }
 function clearSkyName() {
@@ -981,7 +981,7 @@ function launchWishingStar() {
 }
 
 async function deliverWish({ color, food, age, wish }) {
-  const sender = herName || 'Soonu';
+  const sender = herName || 'Soonu ji';
   if (CONFIG.web3formsKey) {
     const res = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
